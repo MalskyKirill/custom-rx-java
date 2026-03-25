@@ -8,7 +8,7 @@ public class Observable<T> {
         this.source = source;
     }
 
-    private static <T> Observable<T> create(ObservableOnSubscribe<T> source) {
+    public static <T> Observable<T> create(ObservableOnSubscribe<T> source) {
         return new Observable<>(source); // вернули Observable с источником данных
     }
 
