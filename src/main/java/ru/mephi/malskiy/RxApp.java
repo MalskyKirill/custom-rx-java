@@ -9,7 +9,7 @@ public class RxApp {
             emitter.onComplete();
         });
 
-        source.map(x -> x * 2)
+        source.map(x -> x * 2).filter(x -> x < 5)
             .subscribe(new Observer<Integer>() {
                 @Override
                 public void onNext(Integer item) {

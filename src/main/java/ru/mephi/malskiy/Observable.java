@@ -1,6 +1,7 @@
 package ru.mephi.malskiy;
 
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 // поставщик данных
 public class Observable<T> {
@@ -30,7 +31,7 @@ public class Observable<T> {
 
     public <R> Observable<R> map(Function<? super T, ? extends R> mapper) { // мапим элементы потока
         return Observable.create(emitter -> { // создаем новый Observable
-            Observable.this.subscribe(new Observer<T>() { // подписываемся на текущий Observable и создаем новый Observer
+            Observable.this.subscribe(new Observer<T>() { // подписываемся на текущий поток и создаем новый Observer
                 @Override
                 public void onNext(T item) { // при получении нового эломента
                     if (emitter.isDisposed()) { // если подписка отменена
@@ -52,6 +53,37 @@ public class Observable<T> {
 
                 @Override
                 public void onComplete() { // при завершении исходного потока, завершаем мапер
+                    emitter.onComplete();
+                }
+            });
+        });
+    }
+
+    public Observable<T> filter (Predicate<? super T> predicate) { // фильтруем элементы потока
+        return Observable.create(emitter -> { // новый Observable
+            Observable.this.subscribe(new Observer<T>() { // подписываемся на текущий поток
+                @Override
+                public void onNext(T item) {
+                    if (emitter.isDisposed()) {
+                        return;
+                    }
+
+                    try {
+                        if (predicate.test(item)) { // проверяем айтем через предикат
+                            emitter.onNext(item); // если ок отправляем дальше
+                        }
+                    } catch (Throwable t) {
+                        emitter.onError(t);
+                    }
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    emitter.onError(t);
+                }
+
+                @Override
+                public void onComplete() {
                     emitter.onComplete();
                 }
             });
