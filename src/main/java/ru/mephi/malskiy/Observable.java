@@ -1,5 +1,7 @@
 package ru.mephi.malskiy;
 
+import java.util.function.Function;
+
 // поставщик данных
 public class Observable<T> {
     private final ObservableOnSubscribe<T> source; // поле для хранения источника данных
@@ -25,4 +27,36 @@ public class Observable<T> {
 
         return disposable; // возвращаем подписку
     }
+
+    public <R> Observable<R> map(Function<? super T, ? extends R> mapper) { // мапим элементы потока
+        return Observable.create(emitter -> { // создаем новый Observable
+            Observable.this.subscribe(new Observer<T>() { // подписываемся на текущий Observable и создаем новый Observer
+                @Override
+                public void onNext(T item) { // при получении нового эломента
+                    if (emitter.isDisposed()) { // если подписка отменена
+                        return;
+                    }
+
+                    try {
+                        R map = mapper.apply(item); // получаем новый элемент
+                        emitter.onNext(map); // передаем его дальше
+                    } catch (Throwable t) { // если ошибка
+                        emitter.onError(t); // передаем ее
+                    }
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    emitter.onError(t);
+                }
+
+                @Override
+                public void onComplete() { // при завершении исходного потока, завершаем мапер
+                    emitter.onComplete();
+                }
+            });
+        });
+    }
+
+
 }
