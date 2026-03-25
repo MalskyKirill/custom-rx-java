@@ -15,43 +15,7 @@ public class Observable<T> {
     public Disposable subscribe(Observer<T> observer) { // подписка на поток
         SimpleDisposable disposable = new SimpleDisposable(); // состояние подписки
 
-        Emitter<T> emitter = new Emitter<T>() { // реализовали emitter
-            private boolean terminated = false; // флаг завершения потока
-            @Override
-            public void onNext(T item) {
-                if (terminated || disposable.isDisposed()) { // если поток завершон или подписка отменена
-                    return; // ничего не делаем
-                }
-
-                observer.onNext(item); // передаем элемент подписчику
-            }
-
-            @Override
-            public void onError(Throwable t) {
-                if (terminated || disposable.isDisposed()) {
-                    return;
-                }
-
-                terminated = true; // помечаем поток как завершенный
-                observer.onError(t); // передаем ошибку подписчику
-
-            }
-
-            @Override
-            public void onComplete() {
-                if (terminated || disposable.isDisposed()) {
-                    return;
-                }
-
-                terminated = true;
-                observer.onComplete(); // сообщаем что поток завершен
-            }
-
-            @Override
-            public boolean isDisposed() {
-                return disposable.isDisposed(); // проверяем подписку
-            }
-        };
+        EmitterImpl emitter = new EmitterImpl(observer, disposable);
 
         try {
             source.subscribe(emitter); // начинаем генерировать события

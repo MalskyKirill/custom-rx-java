@@ -6,7 +6,7 @@ public class RxApp {
             emitter.onNext(1);
             emitter.onNext(5);
             emitter.onNext(8);
-            emitter.onError(new Throwable("Ошибка"));
+//            emitter.onError(new Throwable("Ошибка"));
             emitter.onComplete();
         });
 
