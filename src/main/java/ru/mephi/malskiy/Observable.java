@@ -1,5 +1,7 @@
 package ru.mephi.malskiy;
 
+import ru.mephi.malskiy.scheduler.Scheduler;
+
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -86,6 +88,34 @@ public class Observable<T> {
                 public void onComplete() {
                     emitter.onComplete();
                 }
+            });
+        });
+    }
+
+    public Observable<T> subscribeOn(Scheduler scheduler) { // передаем планировщик
+        return Observable.create(emitter -> { // создаем новый observable
+            scheduler.execute(() -> { // передаем задачу в планировщик что бы не исполнять в текущем потоке
+                if (emitter.isDisposed()) {
+                    return;
+                }
+
+                Observable.this.subscribe(new Observer<T>() { // подписываемся на исходный observable
+                    @Override
+                    public void onNext(T item) {
+                        emitter.onNext(item);
+                    }
+
+                    @Override
+                    public void onError(Throwable t) {
+                        emitter.onError(t);
+
+                    }
+
+                    @Override
+                    public void onComplete() {
+                        emitter.onComplete();
+                    }
+                });
             });
         });
     }
