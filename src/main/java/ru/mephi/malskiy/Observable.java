@@ -120,5 +120,24 @@ public class Observable<T> {
         });
     }
 
+    public Observable<T> observeOn(Scheduler scheduler) { // перенесли доставку событий в переданный планировщик
+        return Observable.create(emitter -> Observable.this.subscribe(new Observer<T>() {
+            @Override
+            public void onNext(T item) {
+                scheduler.execute(() -> emitter.onNext(item)); // ставим задачу в планировщик
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                scheduler.execute(() -> emitter.onError(t));
+            }
+
+            @Override
+            public void onComplete() {
+                scheduler.execute(emitter::onComplete); // завершаем тоже через планировщик
+            }
+        }));
+    }
+
 
 }
