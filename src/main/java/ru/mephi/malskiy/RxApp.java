@@ -3,12 +3,14 @@ package ru.mephi.malskiy;
 public class RxApp {
 
     public static void main(String[] args) {
-        Observable.<Integer>create(emitter -> {
+        Observable<Integer> observable = Observable.create(emitter -> {
                 emitter.onNext(1);
                 emitter.onNext(2);
                 emitter.onNext(3);
                 emitter.onComplete();
-            })
+            });
+
+        observable
             .flatMap(x -> Observable.<Integer>create(emitter -> {
                 emitter.onNext(x);
                 emitter.onNext(x * 10);
