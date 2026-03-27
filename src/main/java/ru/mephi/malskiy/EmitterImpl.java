@@ -1,11 +1,11 @@
 package ru.mephi.malskiy;
 
 public class EmitterImpl<T> implements Emitter<T> {
-    private final Observer<T> observer;
+    private final Observer<? super T> observer;
     private final Disposable disposable;
     private boolean terminated = false;
 
-    public EmitterImpl(Observer<T> observer, Disposable disposable) {
+    public EmitterImpl(Observer<? super T> observer, Disposable disposable) {
         this.observer = observer;
         this.disposable = disposable;
     }
