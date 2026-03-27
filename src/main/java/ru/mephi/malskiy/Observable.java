@@ -20,7 +20,7 @@ public class Observable<T> {
     public Disposable subscribe(Observer<T> observer) { // подписка на поток
         SimpleDisposable disposable = new SimpleDisposable(); // состояние подписки
 
-        EmitterImpl emitter = new EmitterImpl(observer, disposable);
+        EmitterImpl<T> emitter = new EmitterImpl<>(observer, disposable);
 
         try {
             source.subscribe(emitter); // начинаем генерировать события
@@ -93,7 +93,7 @@ public class Observable<T> {
     }
 
     public Observable<T> subscribeOn(Scheduler scheduler) { // передаем планировщик
-        return Observable.create(emitter -> { // создаем новый observable
+        return Observable.<T>create(emitter -> { // создаем новый observable
             scheduler.execute(() -> { // передаем задачу в планировщик что бы не исполнять в текущем потоке
                 if (emitter.isDisposed()) {
                     return;
