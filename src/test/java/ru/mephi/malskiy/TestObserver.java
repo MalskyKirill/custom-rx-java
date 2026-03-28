@@ -1,5 +1,7 @@
 package ru.mephi.malskiy;
 
+import ru.mephi.malskiy.core.Observer;
+
 import java.util.ArrayList;
 import java.util.List;
 

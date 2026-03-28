@@ -1,5 +1,8 @@
 package ru.mephi.malskiy;
 
+import ru.mephi.malskiy.core.Observable;
+import ru.mephi.malskiy.core.Observer;
+
 public class RxApp {
 
     public static void main(String[] args) {

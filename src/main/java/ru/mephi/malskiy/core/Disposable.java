@@ -1,4 +1,4 @@
-package ru.mephi.malskiy;
+package ru.mephi.malskiy.core;
 
 public interface Disposable {
     void dispose(); // остановить подписку

@@ -1,6 +1,8 @@
 package ru.mephi.malskiy;
 
 import org.junit.jupiter.api.Test;
+import ru.mephi.malskiy.core.Observable;
+import ru.mephi.malskiy.core.Observer;
 import ru.mephi.malskiy.scheduler.SchedulersFabric;
 
 import java.util.List;

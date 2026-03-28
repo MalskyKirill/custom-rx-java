@@ -1,6 +1,7 @@
 package ru.mephi.malskiy;
 
 import org.junit.jupiter.api.Test;
+import ru.mephi.malskiy.core.Observable;
 
 import java.util.List;
 

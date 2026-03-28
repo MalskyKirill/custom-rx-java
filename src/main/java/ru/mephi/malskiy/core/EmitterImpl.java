@@ -1,9 +1,11 @@
-package ru.mephi.malskiy;
+package ru.mephi.malskiy.core;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class EmitterImpl<T> implements Emitter<T> {
     private final Observer<? super T> observer;
     private final Disposable disposable;
-    private boolean terminated = false;
+    private AtomicBoolean terminated = new AtomicBoolean(false);
 
     public EmitterImpl(Observer<? super T> observer, Disposable disposable) {
         this.observer = observer;
@@ -12,7 +14,7 @@ public class EmitterImpl<T> implements Emitter<T> {
 
     @Override
     public void onNext(T item) {
-        if (terminated || disposable.isDisposed()) { // если поток завершон или подписка отменена
+        if (terminated.get() || disposable.isDisposed()) { // если поток завершон или подписка отменена
             return; // ничего не делаем
         }
 
@@ -21,23 +23,25 @@ public class EmitterImpl<T> implements Emitter<T> {
 
     @Override
     public void onError(Throwable t) {
-        if (terminated || disposable.isDisposed()) {
+        if (disposable.isDisposed()) {
             return;
         }
 
-        terminated = true; // помечаем поток как завершенный
-        observer.onError(t); // передаем ошибку подписчику
+        if (terminated.compareAndSet(false, true)) { // атомарно проверяем что поток не завершен
+            observer.onError(t); // первый ызывает observer.onError(t), остальные не дойдут
+        }
 
     }
 
     @Override
     public void onComplete() {
-        if (terminated || disposable.isDisposed()) {
+        if (disposable.isDisposed()) {
             return;
         }
 
-        terminated = true;
-        observer.onComplete(); // сообщаем что поток завершен
+        if (terminated.compareAndSet(false, true)) {
+            observer.onComplete();
+        }
     }
 
     @Override

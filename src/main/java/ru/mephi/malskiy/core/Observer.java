@@ -1,4 +1,4 @@
-package ru.mephi.malskiy;
+package ru.mephi.malskiy.core;
 
 public interface Observer<T> { // получатель событий потока
     void onNext(T item); // очередной элемент

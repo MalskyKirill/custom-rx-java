@@ -1,4 +1,4 @@
-package ru.mephi.malskiy;
+package ru.mephi.malskiy.core;
 
 import ru.mephi.malskiy.scheduler.Scheduler;
 
