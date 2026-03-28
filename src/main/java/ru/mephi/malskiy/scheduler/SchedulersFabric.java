@@ -20,4 +20,10 @@ public class SchedulersFabric { // фабрика планировщиков
         return SINGLE;
     }
 
+    public static void shutdownAll() {
+        IO.shutdown();
+        COMPUTATION.shutdown();
+        SINGLE.shutdown();
+    }
+
 }

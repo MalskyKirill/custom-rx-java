@@ -10,4 +10,9 @@ public class ComputationScheduler implements Scheduler{ // планировщи�
     public void execute(Runnable task) {
         service.execute(task);
     }
+
+    @Override
+    public void shutdown() {
+        service.shutdown();
+    }
 }

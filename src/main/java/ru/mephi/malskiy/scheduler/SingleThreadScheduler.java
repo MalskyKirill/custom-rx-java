@@ -9,4 +9,9 @@ public class SingleThreadScheduler implements Scheduler { // планировщ�
     public void execute(Runnable task) {
         service.execute(task);
     }
+
+    @Override
+    public void shutdown() {
+        service.shutdown();
+    }
 }

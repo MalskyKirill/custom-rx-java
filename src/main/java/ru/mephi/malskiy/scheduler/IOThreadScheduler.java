@@ -10,4 +10,9 @@ public class IOThreadScheduler implements Scheduler { // планировщик 
     public void execute(Runnable task) {
         service.execute(task); // передаем задачку в пулл
     }
+
+    @Override
+    public void shutdown() {
+        service.shutdown();
+    }
 }

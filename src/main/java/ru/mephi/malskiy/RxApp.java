@@ -2,27 +2,23 @@ package ru.mephi.malskiy;
 
 import ru.mephi.malskiy.core.Observable;
 import ru.mephi.malskiy.core.Observer;
+import ru.mephi.malskiy.scheduler.SchedulersFabric;
 
 public class RxApp {
 
-    public static void main(String[] args) {
-        Observable<Integer> observable = Observable.create(emitter -> {
+    public static void main(String[] args) throws InterruptedException {
+        Observable.<Integer>create(emitter -> {
+                System.out.println("source thread: " + Thread.currentThread().getName());
                 emitter.onNext(1);
                 emitter.onNext(2);
-                emitter.onNext(3);
                 emitter.onComplete();
-            });
-
-        observable
-            .flatMap(x -> Observable.<Integer>create(emitter -> {
-                emitter.onNext(x);
-                emitter.onNext(x * 10);
-                emitter.onComplete();
-            }))
+            })
+            .subscribeOn(SchedulersFabric.io())
+            .observeOn(SchedulersFabric.single())
             .subscribe(new Observer<Integer>() {
                 @Override
                 public void onNext(Integer item) {
-                    System.out.println("onNext: " + item);
+                    System.out.println("onNext: " + item + ", thread=" + Thread.currentThread().getName());
                 }
 
                 @Override
@@ -32,8 +28,11 @@ public class RxApp {
 
                 @Override
                 public void onComplete() {
-                    System.out.println("onComplete");
+                    System.out.println("onComplete, thread=" + Thread.currentThread().getName());
                 }
             });
+
+        Thread.sleep(2000);
+        SchedulersFabric.shutdownAll();
     }
 }
