@@ -319,6 +319,135 @@ observable
 
 ---
 
+## Примеры использования реализованной библиотеки
+
+Ниже приведены типовые сценарии использования API библиотеки.
+
+### 1. Базовый поток с преобразованием и фильтрацией
+
+```java
+Observable.<Integer>create(emitter -> {  // генерируем элементы
+    for (int i = 1; i <= 10; i++) {
+        if (emitter.isDisposed()) return;
+        emitter.onNext(i);
+    }
+    emitter.onComplete();
+})
+    .map(x -> x * 2)   // мапим значения
+    .filter(x -> x % 4 == 0)  // фильтруем
+    .subscribe(new Observer<Integer>() {  // получаем финальный поток
+        @Override
+        public void onNext(Integer item) {
+            System.out.println("item = " + item);
+        }
+
+        @Override
+        public void onError(Throwable t) {
+            t.printStackTrace();
+        }
+
+        @Override
+        public void onComplete() {
+            System.out.println("done");
+        }
+    });
+```
+
+### 2. Переключение потоков через `subscribeOn` и `observeOn`
+
+```java
+Observable.<String>create(emitter -> {
+    emitter.onNext("load-from-io");
+    emitter.onComplete();
+})
+    .subscribeOn(SchedulersFabric.io())     // источник работает в I/O-пуле
+    .observeOn(SchedulersFabric.single())   // обрабатываем события в одном потоке
+    .subscribe(new Observer<String>() {
+        @Override
+        public void onNext(String item) {
+            System.out.println(Thread.currentThread().getName() + ": " + item);
+        }
+
+        @Override
+        public void onError(Throwable t) {
+            t.printStackTrace();
+        }
+
+        @Override
+        public void onComplete() {
+            System.out.println("completed");
+        }
+    });
+```
+
+`subscribeOn(...)` переносит **генерацию** данных в фоновый поток, а`observeOn(...)` переносит **доставку** событий подписчику в другой поток это позволяет разделять I/O и последовательную обработку результатов.
+
+### 3. `flatMap` для объединения нескольких внутренних потоков
+
+```java
+Observable.<Integer>create(emitter -> {
+    emitter.onNext(1);
+    emitter.onNext(2);
+    emitter.onComplete();
+})
+    .flatMap(x -> Observable.<String>create(inner -> { // каждый внешний элемент разворачивается во внутренний `Observable`
+        inner.onNext("value-" + x);
+        inner.onNext("value-" + (x * 10));
+        inner.onComplete();
+    }))
+    .subscribe(new Observer<String>() { // значения из внутренних потоков объединяются в единый поток.
+        @Override
+        public void onNext(String item) {
+            System.out.println(item);
+        }
+
+        @Override
+        public void onError(Throwable t) {
+            t.printStackTrace();
+        }
+
+        @Override
+        public void onComplete() {
+            System.out.println("flatMap done");
+        }
+    });
+```
+
+Каждый внешний элемент разворачивается во внутренний `Observable`, после чего значения из всех внутренних потоков объединяются в единый поток.
+
+### 4. Остановка обработки через `Disposable`
+
+```java
+Disposable disposable = Observable.<Integer>create(emitter -> {
+    for (int i = 0; i < 1000; i++) {
+        if (emitter.isDisposed()) return;
+        emitter.onNext(i);
+    }
+    emitter.onComplete();
+}).subscribe(new Observer<Integer>() {
+    @Override
+    public void onNext(Integer item) {
+        System.out.println(item);
+    }
+
+    @Override
+    public void onError(Throwable t) {
+        t.printStackTrace();
+    }
+
+    @Override
+    public void onComplete() {
+        System.out.println("done");
+    }
+});
+
+disposable.dispose(); // отменяем подписку
+```
+
+После `dispose()` подписка считается отменённой, и источник может прекратить генерацию данных, проверяя `emitter.isDisposed()`.
+
+---
+
 ## Важные замечания по реализации
 
 1. Нельзя импортировать:
